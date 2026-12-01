@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduKanban — Prototype Giao diện Quản lý Đồ án & Đánh giá Đóng góp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --sidebar: #ffffff;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --accent: #eef2ff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #4f46e5;
+      --chart-2: #0ea5e9;
+      --chart-3: #10b981;
+      --chart-4: #f59e0b;
+      --chart-5: #8b5cf6;
+    }
+    html.dark {
+      --background: #0f172a;
+      --sidebar: #0b1120;
+      --card: #1e293b;
+      --content: #162032;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #6366f1;
+      --primary-foreground: #ffffff;
+      --accent: #273549;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #818cf8;
+      --chart-2: #38bdf8;
+      --chart-3: #34d399;
+      --chart-4: #fbbf24;
+      --chart-5: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 14px;
+    }
+    .soft-primary { background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); }
+    .soft-success { background: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 30%, transparent); }
+    .soft-warning { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent); }
+    .soft-error   { background: color-mix(in srgb, var(--error) 13%, transparent); color: var(--error); border: 1px solid color-mix(in srgb, var(--error) 32%, transparent); }
+    .soft-muted   { background: color-mix(in srgb, var(--muted-foreground) 12%, transparent); color: var(--muted-foreground); border: 1px solid var(--border); }
+    .wip-exceeded { border-color: var(--error) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--error) 45%, transparent); }
+    .drop-active  { background: color-mix(in srgb, var(--primary) 8%, var(--content)) !important; outline: 2px dashed var(--primary); outline-offset: -3px; }
+    .dragging     { opacity: 0.45; transform: scale(0.98); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted-foreground) 30%, transparent); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="flex min-h-screen">
+    <!-- SIDEBAR -->
+    <aside class="w-64 shrink-0 bg-[var(--sidebar)] border-r border-[var(--border)] flex flex-col justify-between p-4">
+      <div class="space-y-6">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 px-1">
+          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-base shadow-sm">
+            EK
+          </div>
+          <div>
+            <div class="font-bold text-sm leading-tight">EduKanban</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Quản lý Đồ án Nhóm</div>
+          </div>
+        </div>
+
+        <!-- Project Selector -->
+        <div class="p-3 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">DỰ ÁN HIỆN TẠI</span>
+            <span class="text-xs px-1.5 py-0.5 rounded soft-success font-medium">HK2-2026</span>
+          </div>
+          <div class="font-semibold text-sm leading-snug">Đồ án: Web Quản lý Kho hàng</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Mã mời: <span class="font-mono text-[var(--foreground)]">KHO-2026</span></div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="space-y-1" id="sidebarNav">
+          <button onclick="switchTab('board')" data-tab="board" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="11" rx="1"/></svg>
+            <span>Bảng Kanban</span>
+          </button>
+          <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            <span>Đánh giá Đóng góp</span>
+          </button>
+          <button onclick="switchTab('milestones')" data-tab="milestones" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            <span>Mốc tiến độ (Milestone)</span>
+          </button>
+          <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Báo cáo tuần</span>
+          </button>
+        </nav>
+
+        <!-- Team Members Mini List -->
+        <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)] px-1">THÀNH VIÊN NHÓM (5)</div>
+          <div id="sidebarMembers" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Realtime Status -->
+      <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--success)] inline-block"></span>
+          Socket.IO Real-time
+        </span>
+        <span class="font-mono">Demo v1.0</span>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- TOP BAR -->
+      <header class="bg-[var(--card)] border-b border-[var(--border)] px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 id="pageTitle" class="text-base font-bold leading-tight">Bảng Kanban Cộng tác</h1>
+          <p id="pageSubtitle" class="text-xs text-[var(--muted-foreground)]">Kéo thả thẻ giữa các cột • Cột Đang làm giới hạn WIP = 3 • Trưởng nhóm xác nhận điểm ở cột Done</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Role Switcher (Test RBAC) -->
+          <div class="flex items-center gap-1.5 bg-[var(--content)] border border-[var(--border)] rounded-lg p-1">
+            <span class="text-xs text-[var(--muted-foreground)] pl-2 font-medium">Thử vai trò:</span>
+            <button onclick="setRole('LEADER')" data-role="LEADER" class="role-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-colors">Trưởng nhóm</button>
+            <button onclick="setRole('MEMBER')" data-role="MEMBER" class="role-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-colors">Thành viên</button>
+            <button onclick="setRole('MENTOR')" data-role="MENTOR" class="role-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-colors">Giảng viên</button>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button id="themeBtn" onclick="toggleTheme()" title="Chuyển chế độ Sáng / Tối" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold hover:border-[var(--primary)] transition-colors">
+            🌙 Tối
+          </button>
+        </div>
+      </header>
+
+      <!-- ROLE INFO BANNER -->
+      <div id="roleBanner" class="px-6 py-2 text-xs border-b border-[var(--border)] flex items-center justify-between gap-3"></div>
+
+      <!-- VIEW CONTAINERS -->
+      <main class="flex-1 p-6 overflow-x-auto">
+        <!-- TAB 1: KANBAN BOARD -->
+        <section id="tab-board" class="space-y-4">
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input id="searchInput" oninput="renderBoard()" type="text" placeholder="Tìm theo mã hoặc tên công việc..." class="w-60 px-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+              <select id="filterAssignee" onchange="renderBoard()" class="px-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="ALL">Tất cả thành viên</option>
+              </select>
+              <select id="filterMilestone" onchange="renderBoard()" class="px-3 py-1.5 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="ALL">Tất cả Mốc tiến độ</option>
+              </select>
+            </div>
+            <button id="addTaskBtn" onclick="openCreateTaskModal()" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-1.5">
+              <span>+ Thêm công việc</span>
+            </button>
+          </div>
+
+          <!-- Columns Grid -->
+          <div id="kanbanColumns" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start"></div>
+        </section>
+
+        <!-- TAB 2: CONTRIBUTION & ANALYTICS -->
+        <section id="tab-analytics" class="hidden space-y-5">
+          <!-- KPI Row -->
+          <div id="analyticsKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Contribution Score Table & Bars -->
+            <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold">Bảng Đánh giá Mức độ Đóng góp (Contribution Score)</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">Tự động cập nhật khi Trưởng nhóm xác nhận (Verify) thẻ ở cột Hoàn thành</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full soft-primary font-medium">Đúng hạn: 1.0× SP • Trễ hạn: 0.7× SP</span>
+              </div>
+              <div id="contributionList" class="space-y-3.5"></div>
+            </div>
+
+            <!-- Workload & Formula Card -->
+            <div class="space-y-4">
+              <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-3">
+                <h2 class="text-sm font-bold">Phân bổ khối lượng (Workload)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Số lượng công việc đang thực hiện và đã hoàn thành của từng bạn</p>
+                <div id="workloadChart" class="space-y-3 pt-1"></div>
+              </div>
+
+              <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Cơ chế chống gian lận điểm</h3>
+                <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4">
+                  <li>Thẻ kéo sang <strong>Hoàn thành</strong> chưa được cộng điểm ngay.</li>
+                  <li>Bắt buộc <strong>Trưởng nhóm bấm Xác nhận (Verify)</strong> sau khi kiểm tra minh chứng.</li>
+                  <li>Hoàn thành sau hạn chót tự động giảm hệ số còn <strong>0.7×</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: MILESTONES & MENTOR REVIEW -->
+        <section id="tab-milestones" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">Quản lý Mốc tiến độ & Luồng phê duyệt của Giảng viên</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Mỗi công việc trên bảng Kanban gắn với 1 Mốc để tự động tính tiến độ thực tế</p>
+            </div>
+          </div>
+          <div id="milestonesList" class="space-y-4"></div>
+        </section>
+
+        <!-- TAB 4: WEEKLY REPORTS -->
+        <section id="tab-reports" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold">Báo cáo tiến độ tuần (Weekly Progress Reports)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Tổng hợp tự động từ bảng Kanban giúp Trưởng nhóm nộp báo cáo nhanh và Giảng viên phản hồi tập trung</p>
+            </div>
+            <button id="generateReportBtn" onclick="generateWeeklyReport()" class="px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity">
+              + Tổng hợp tự động Báo cáo Tuần mới
+            </button>
+          </div>
+          <div id="reportsList" class="space-y-4"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TASK DETAIL MODAL -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this) closeTaskModal()">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div id="taskModalContent"></div>
+    </div>
+  </div>
+
+  <!-- CREATE TASK MODAL -->
+  <div id="createTaskModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this) closeCreateTaskModal()">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="text-sm font-bold">Thêm công việc mới vào bảng Kanban</h3>
+        <button onclick="closeCreateTaskModal()" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Đóng ✕</button>
+      </div>
+      <form onsubmit="submitNewTask(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium mb-1">Tiêu đề công việc *</label>
+          <input id="newTitle" required type="text" placeholder="VD: Xây dựng API xuất báo cáo tồn kho" class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </div>
+        <div>
+          <label class="block font-medium mb-1">Mô tả chi tiết</label>
+          <textarea id="newDesc" rows="2" placeholder="Yêu cầu kỹ thuật và đầu ra cần đạt..." class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Người phụ trách</label>
+            <select id="newAssignee" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Độ khó (Story Points)</label>
+            <select id="newPoints" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="1">1 SP (Rất nhỏ)</option>
+              <option value="2">2 SP (Nhỏ)</option>
+              <option value="3" selected>3 SP (Trung bình)</option>
+              <option value="5">5 SP (Khó)</option>
+              <option value="8">8 SP (Rất khó)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Độ ưu tiên</label>
+            <select id="newPriority" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="LOW">Thấp</option>
+              <option value="MEDIUM" selected>Trung bình</option>
+              <option value="HIGH">Cao</option>
+              <option value="URGENT">Khẩn cấp</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Hạn chót</label>
+            <input id="newDueDate" type="date" value="2026-12-10" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Mốc tiến độ</label>
+            <select id="newMilestone" class="w-full px-2.5 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" onclick="closeCreateTaskModal()" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)]">Hủy</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Tạo thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] shadow-lg text-xs font-medium flex items-center gap-2"></div>
+
+  <script>
+    // ==================== STATE & SEED DATA ====================
+    const TODAY = '2026-12-01';
+
+    let currentRole = 'LEADER'; // LEADER | MEMBER | MENTOR
+    let currentTab = 'board';
+    let draggedTaskId = null;
+    let activeTaskId = null;
+
+    const members = [
+      { id: 'u1', name: 'Trần Minh Anh', code: 'SV2101', role: 'LEADER', initials: 'MA', chartVar: '--chart-1' },
+      { id: 'u2', name: 'Nguyễn Hoàng Nam', code: 'SV2104', role: 'MEMBER', initials: 'HN', chartVar: '--chart-2' },
+      { id: 'u3', name: 'Lê Thu Hà', code: 'SV2112', role: 'MEMBER', initials: 'TH', chartVar: '--chart-3' },
+      { id: 'u4', name: 'Phạm Quốc Bảo', code: 'SV2119', role: 'MEMBER', initials: 'QB', chartVar: '--chart-4' },
+      { id: 'u5', name: 'TS. Nguyễn Văn Hùng', code: 'GV008', role: 'MENTOR', initials: 'VH', chartVar: '--chart-5' }
+    ];
+
+    const columns = [
+      { id: 'todo', title: 'Cần làm (To Do)', wipLimit: null, isStart: false, isDone: false },
+      { id: 'in_progress', title: 'Đang làm (In Progress)', wipLimit: 3, isStart: true, isDone: false },
+      { id: 'review', title: 'Chờ kiểm tra (Review)', wipLimit: 3, isStart: false, isDone: false },
+      { id: 'done', title: 'Hoàn thành (Done)', wipLimit: null, isStart: false, isDone: true }
+    ];
+
+    const milestones = [
+      {
+        id: 'm1',
+        title: 'Mốc 1: Phân tích nghiệp vụ & Thiết kế Database',
+        dueDate: '2026-11-15',
+        status: 'APPROVED',
+        mentorFeedback: 'Sơ đồ ERD rõ ràng, tách bảng phân quyền hợp lý. Nhóm triển khai tốt phần tài liệu đặc tả.'
+      },
+      {
+        id: 'm2',
+        title: 'Mốc 2: Xây dựng lõi Backend API & Bảng Kanban',
+        dueDate: '2026-12-05',
+        status: 'SUBMITTED',
+        mentorFeedback: ''
+      },
+      {
+        id: 'm3',
+        title: 'Mốc 3: Dashboard Đánh giá, Kiểm thử & Deploy',
+        dueDate: '2026-12-25',
+        status: 'IN_PROGRESS',
+        mentorFeedback: ''
+      }
+    ];
+
+    let tasks = [
+      {
+        id: 'EK-01', columnId: 'done', milestoneId: 'm1', assigneeId: 'u1',
+        title: 'Thiết kế sơ đồ ERD & Prisma Schema 11 bảng',
+        description: 'Hoàn thiện thiết kế quan hệ Project, Column, Task, Milestone, WeeklyReport và cấu hình migration lên PostgreSQL.',
+        priority: 'HIGH', storyPoints: 5, dueDate: '2026-11-12', completedAt: '2026-11-11', isVerified: true,
+        subtasks: [
+          { text: 'Vẽ sơ đồ ERD chuẩn hóa 3NF', done: true },
+          { text: 'Viết file schema.prisma và test migrate', done: true }
+        ],
+        attachments: [{ name: 'ERD_KhoHang_v2.png', type: 'image' }, { name: 'PR #12 - Init Prisma', type: 'link' }],
+        comments: [{ userId: 'u5', text: 'Thiết kế khóa ngoại và index tốt, duyệt nhé!', time: '12/11 14:20' }],
+        logs: ['Minh Anh tạo thẻ', 'Minh Anh chuyển sang Hoàn thành', 'Minh Anh đã xác nhận hoàn thành (5.0 điểm)']
+      },
+      {
+        id: 'EK-02', columnId: 'done', milestoneId: 'm1', assigneeId: 'u3',
+        title: 'Vẽ Wireframe 5 màn hình chính trên Figma',
+        description: 'Thiết kế layout trang Đăng nhập, Bảng Kanban, Modal Task, Dashboard Đóng góp và Mốc tiến độ.',
+        priority: 'MEDIUM', storyPoints: 3, dueDate: '2026-11-14', completedAt: '2026-11-14', isVerified: true,
+        subtasks: [
+          { text: 'Wireframe Bảng Kanban & Bộ lọc', done: true },
+          { text: 'Wireframe Dashboard Đóng góp', done: true }
+        ],
+        attachments: [{ name: 'Figma_EduKanban_UI.link', type: 'link' }],
+        comments: [],
+        logs: ['Thu Hà hoàn thành đúng hạn', 'Minh Anh đã xác nhận hoàn thành (3.0 điểm)']
+      },
+      {
+        id: 'EK-03', columnId: 'done', milestoneId: 'm2', assigneeId: 'u2',
+        title: 'Xây dựng API Đăng nhập JWT & Middleware phân quyền',
+        description: 'Cài đặt bcrypt mã hóa mật khẩu, JWT access token và middleware kiểm tra 3 vai trò LEADER/MEMBER/MENTOR.',
+        priority: 'URGENT', storyPoints: 5, dueDate: '2026-11-24', completedAt: '2026-11-26', isVerified: true,
+        subtasks: [
+          { text: 'API /auth/register & /auth/login', done: true },
+          { text: 'RoleGuard chặn truy cập trái phép (IDOR)', done: true }
+        ],
+        attachments: [{ name: 'Postman_Auth_Tests.json', type: 'file' }],
+        comments: [{ userId: 'u1', text: 'Chạy pass hết test case Postman, bị trễ 2 ngày nên hệ số tính 0.7× nhé Nam.', time: '26/11 20:10' }],
+        logs: ['Hoàng Nam chuyển sang Hoàn thành (trễ 2 ngày)', 'Minh Anh đã xác nhận hoàn thành (3.5 điểm)']
+      },
+      {
+        id: 'EK-04', columnId: 'done', milestoneId: 'm2', assigneeId: 'u4',
+        title: 'Tích hợp upload file minh chứng qua Cloudinary',
+        description: 'Cho phép thành viên đính kèm ảnh chụp màn hình và PDF trong chi tiết thẻ công việc.',
+        priority: 'MEDIUM', storyPoints: 3, dueDate: '2026-12-03', completedAt: '2026-11-30', isVerified: false,
+        subtasks: [
+          { text: 'Cấu hình multer + Cloudinary SDK', done: true },
+          { text: 'Kiểm thử giới hạn dung lượng 5MB', done: true }
+        ],
+        attachments: [{ name: 'Demo_Upload_Screenshot.png', type: 'image' }],
+        comments: [{ userId: 'u4', text: 'Mình đã đẩy code xong, Minh Anh kiểm tra rồi bấm Verify giúp mình nhé!', time: '30/11 21:05' }],
+        logs: ['Quốc Bảo chuyển sang Hoàn thành — Đang chờ Trưởng nhóm xác nhận']
+      },
+      {
+        id: 'EK-05', columnId: 'review', milestoneId: 'm2', assigneeId: 'u1',
+        title: 'API di chuyển thẻ tối ưu bằng Fractional Indexing',
+        description: 'Cập nhật thứ tự cột và thẻ với độ phức tạp O(1), tránh phải update lại toàn bộ thẻ trong cột.',
+        priority: 'HIGH', storyPoints: 5, dueDate: '2026-12-04', completedAt: null, isVerified: false,
+        subtasks: [
+          { text: 'Tích hợp thư viện fractional-indexing', done: true },
+          { text: 'Viết unit test kéo đầu/cuối/giữa cột', done: true }
+        ],
+        attachments: [{ name: 'PR #27 - Move Task API', type: 'link' }],
+        comments: [],
+        logs: ['Minh Anh chuyển sang Chờ kiểm tra']
+      },
+      {
+        id: 'EK-06', columnId: 'in_progress', milestoneId: 'm2', assigneeId: 'u2',
+        title: 'Đồng bộ kéo thả thời gian thực bằng Socket.IO',
+        description: 'Chia room theo projectId; phát sự kiện task:moved, task:created, comment:added tới các thành viên đang mở bảng.',
+        priority: 'HIGH', storyPoints: 5, dueDate: '2026-12-05', completedAt: null, isVerified: false,
+        subtasks: [
+          { text: 'Thiết lập Socket Server + xác thực JWT', done: true },
+          { text: 'Kết nối hook useSocket bên React', done: false }
+        ],
+        attachments: [],
+        comments: [],
+        logs: ['Hoàng Nam bắt đầu thực hiện']
+      },
+      {
+        id: 'EK-07', columnId: 'in_progress', milestoneId: 'm2', assigneeId: 'u3',
+        title: 'Giao diện kéo thả Kanban với @dnd-kit & WIP Limit',
+        description: 'Dựng cột Kanban kéo thả mượt mà, hiển thị cảnh báo đỏ khi cột Đang làm vượt quá 3 thẻ.',
+        priority: 'URGENT', storyPoints: 5, dueDate: '2026-11-29', completedAt: null, isVerified: false,
+        subtasks: [
+          { text: 'Kéo thả thẻ giữa các cột', done: true },
+          { text: 'Optimistic UI với TanStack Query', done: false }
+        ],
+        attachments: [],
+        comments: [{ userId: 'u3', text: 'Đang fix lỗi nhấp nháy nhẹ lúc thả thẻ vào cột trống.', time: '01/12 09:15' }],
+        logs: ['Thu Hà bắt đầu thực hiện']
+      },
+      {
+        id: 'EK-08', columnId: 'todo', milestoneId: 'm3', assigneeId: 'u4',
+        title: 'Xây dựng trang Dashboard tính điểm Contribution Score',
+        description: 'Hiển thị biểu đồ tỷ trọng đóng góp, số task đúng hạn/trễ hạn và chỉ số Lead Time / Cycle Time.',
+        priority: 'HIGH', storyPoints: 5, dueDate: '2026-12-15', completedAt: null, isVerified: false,
+        subtasks: [
+          { text: 'API tổng hợp điểm theo thành viên', done: false },
+          { text: 'Vẽ biểu đồ thanh & thẻ KPI', done: false }
+        ],
+        attachments: [],
+        comments: [],
+        logs: ['Minh Anh giao thẻ cho Quốc Bảo']
+      },
+      {
+        id: 'EK-09', columnId: 'todo', milestoneId: 'm3', assigneeId: 'u3',
+        title: 'Chức năng xuất Báo cáo tiến độ tuần (PDF/Markdown)',
+        description: 'Tự động gom các thẻ Done/In Progress trong tuần thành mẫu báo cáo nộp Giảng viên hướng dẫn.',
+        priority: 'MEDIUM', storyPoints: 3, dueDate: '2026-12-18', completedAt: null, isVerified: false,
+        subtasks: [],
+        attachments: [],
+        comments: [],
+        logs: ['Minh Anh tạo thẻ']
+      }
+    ];
+
+    let reports = [
+      {
+        id: 'r3', weekNumber: 3, status: 'REVIEWED', createdAt: '2026-11-28',
+        summary: 'Hoàn thành xong Auth JWT, phân quyền 3 vai trò và đang đẩy nhanh tích hợp kéo thả Kanban + Socket.IO để kịp chốt Mốc 2.',
+        doneItems: ['EK-01: Thiết kế ERD & Prisma Schema (Minh Anh)', 'EK-02: Wireframe 5 màn hình (Thu Hà)', 'EK-03: API Đăng nhập & Phân quyền (Hoàng Nam)'],
+        inProgressItems: ['EK-06: Đồng bộ Socket.IO (Hoàng Nam)', 'EK-07: Giao diện kéo thả @dnd-kit (Thu Hà)'],
+        risks: 'EK-07 đang trễ hạn 2 ngày do xử lý Optimistic UI, dự kiến xong trong hôm nay.',
+        mentorFeedback: 'Tiến độ bám sát kế hoạch. Tuần tới nhóm chú ý hoàn thiện sớm phần xác nhận Verify ở cột Done để thầy test thử luồng tính điểm đóng góp.'
+      }
+    ];
+
+    // ==================== THEME TOGGLE ====================
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+    }
+
+    // ==================== HELPERS ====================
+    const getMember = (id) => members.find(m => m.id === id);
+    const getMilestone = (id) => milestones.find(m => m.id === id);
+    const isOverdue = (t) => t.dueDate && (t.columnId !== 'done' ? t.dueDate < TODAY : (t.completedAt && t.completedAt > t.dueDate));
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span><span>${msg}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function priorityBadge(p) {
+      const map = {
+        URGENT: ['Khẩn cấp', 'soft-error'],
+        HIGH: ['Cao', 'soft-warning'],
+        MEDIUM: ['Trung bình', 'soft-primary'],
+        LOW: ['Thấp', 'soft-muted']
+      };
+      const [label, cls] = map[p] || map.MEDIUM;
+      return `<span class="text-xs px-2 py-0.5 rounded-full font-medium ${cls}">${label}</span>`;
+    }
+
+    function milestoneBadge(status) {
+      const map = {
+        APPROVED: ['Đã duyệt ✓', 'soft-success'],
+        SUBMITTED: ['Chờ GV duyệt', 'soft-warning'],
+        REVISION_NEEDED: ['Cần chỉnh sửa', 'soft-error'],
+        IN_PROGRESS: ['Đang thực hiện', 'soft-primary']
+      };
+      const [label, cls] = map[status] || map.IN_PROGRESS;
+      return `<span class="text-xs px-2.5 py-1 rounded-full font-semibold ${cls}">${label}</span>`;
+    }
+
+    // ==================== NAVIGATION & ROLE ====================
+    function switchTab(tab) {
+      currentTab = tab;
+      ['board', 'analytics', 'milestones', 'reports'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
+            : 'text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]'
+        }`;
+      });
+      const titles = {
+        board: ['Bảng Kanban Cộng tác', 'Kéo thả thẻ giữa các cột • Cột Đang làm giới hạn WIP = 3 • Trưởng nhóm xác nhận điểm ở cột Done'],
+        analytics: ['Đánh giá Mức độ Đóng góp & Hiệu suất', 'Dữ liệu tính toán động từ các thẻ đã được Trưởng nhóm xác nhận (Verify) trên bảng Kanban'],
+        milestones: ['Mốc tiến độ (Milestone) & Cổng duyệt Giảng viên', 'Nhóm nộp mốc tiến độ để Giảng viên kiểm tra minh chứng và phê duyệt'],
+        reports: ['Báo cáo tiến độ tuần (Weekly Reports)', 'Tự động tổng hợp công việc từ bảng Kanban và lưu phản hồi của Giảng viên']
+      };
+      document.getElementById('pageTitle').textContent = titles[tab][0];
+      document.getElementById('pageSubtitle').textContent = titles[tab][1];
+      renderAll();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const active = btn.dataset.role === role;
+        btn.className = `role-btn px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+
+      const banner = document.getElementById('roleBanner');
+      if (role === 'LEADER') {
+        banner.className = 'px-6 py-2 text-xs border-b border-[var(--border)] flex items-center justify-between gap-3 soft-primary';
+        banner.innerHTML = `<span><strong>Đang xem với vai trò Trưởng nhóm (Trần Minh Anh):</strong> Toàn quyền kéo thả, thêm thẻ, <strong>xác nhận điểm (Verify)</strong> ở cột Done, nộp Mốc tiến độ và tổng hợp Báo cáo tuần.</span>`;
+      } else if (role === 'MEMBER') {
+        banner.className = 'px-6 py-2 text-xs border-b border-[var(--border)] flex items-center justify-between gap-3 soft-muted';
+        banner.innerHTML = `<span><strong>Đang xem với vai trò Thành viên (Nguyễn Hoàng Nam):</strong> Được thêm/kéo thả thẻ, tick checklist và bình luận. Không có quyền tự bấm Verify điểm hay duyệt Mốc.</span>`;
+      } else {
+        banner.className = 'px-6 py-2 text-xs border-b border-[var(--border)] flex items-center justify-between gap-3 soft-warning';
+        banner.innerHTML = `<span><strong>Đang xem với vai trò Giảng viên (TS. Nguyễn Văn Hùng):</strong> Bảng Kanban ở chế độ <strong>Chỉ xem</strong> (chống thao tác nhầm). Vào tab <strong>Mốc tiến độ</strong> hoặc <strong>Báo cáo tuần</strong> để bấm Phê duyệt & Nhận xét!</span>`;
+      }
+
+      document.getElementById('addTaskBtn').classList.toggle('hidden', role === 'MENTOR');
+      document.getElementById('generateReportBtn').classList.toggle('hidden', role !== 'LEADER');
+      renderAll();
+      showToast(`Đã chuyển sang góc nhìn: ${role === 'LEADER' ? 'Trưởng nhóm' : role === 'MEMBER' ? 'Thành viên' : 'Giảng viên hướng dẫn'}`);
+    }
+
+    // ==================== RENDER SIDEBAR & FILTERS ====================
+    function renderStaticLists() {
+      const memEl = document.getElementById('sidebarMembers');
+      memEl.innerHTML = members.map(m => `
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(${m.chartVar}) 22%, transparent); color: var(${m.chartVar});">${m.initials}</span>
+            <span class="text-xs truncate">${m.name}</span>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] shrink-0">${m.role === 'LEADER' ? 'Nhóm trưởng' : m.role === 'MENTOR' ? 'GVHD' : 'SV'}</span>
+        </div>
+      `).join('');
+
+      const studentMembers = members.filter(m => m.role !== 'MENTOR');
+      document.getElementById('filterAssignee').innerHTML = `<option value="ALL">Tất cả thành viên</option>` +
+        studentMembers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      document.getElementById('newAssignee').innerHTML = studentMembers.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+      document.getElementById('filterMilestone').innerHTML = `<option value="ALL">Tất cả Mốc tiến độ</option>` +
+        milestones.map(ms => `<option value="${ms.id}">${ms.title.split(':')[0]}</option>`).join('');
+      document.getElementById('newMilestone').innerHTML = milestones.map(ms => `<option value="${ms.id}">${ms.title.split(':')[0]}</option>`).join('');
+    }
+
+    // ==================== TAB 1: KANBAN BOARD ====================
+    function renderBoard() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const assigneeFilter = document.getElementById('filterAssignee').value;
+      const msFilter = document.getElementById('filterMilestone').value;
+      const canDrag = currentRole !== 'MENTOR';
+
+      const container = document.getElementById('kanbanColumns');
+      container.innerHTML = columns.map(col => {
+        const colTasks = tasks.filter(t => {
+          if (t.columnId !== col.id) return false;
+          if (q && !t.title.toLowerCase().includes(q) && !t.id.toLowerCase().includes(q)) return false;
+          if (assigneeFilter !== 'ALL' && t.assigneeId !== assigneeFilter) return false;
+          if (msFilter !== 'ALL' && t.milestoneId !== msFilter) return false;
+          return true;
+        });
+
+        const totalInCol = tasks.filter(t => t.columnId === col.id).length;
+        const wipExceeded = col.wipLimit !== null && totalInCol > col.wipLimit;
+
+        return `
+          <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-3 min-h-[420px] transition-all ${wipExceeded ? 'wip-exceeded' : ''}"
+               ondragover="handleDragOver(event)"
+               ondragleave="handleDragLeave(event)"
+               ondrop="handleDrop(event, '${col.id}')">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <div class="flex items-center gap-2 min-w-0">
+                <h3 class="text-xs font-bold uppercase tracking-wide truncate">${col.title}</h3>
+                <span class="text-xs px-2 py-0.5 rounded-full font-mono font-semibold ${wipExceeded ? 'soft-error' : 'soft-muted'}">
+                  ${totalInCol}${col.wipLimit ? '/' + col.wipLimit : ''}
+                </span>
+              </div>
+              ${wipExceeded ? `<span class="text-xs px-2 py-0.5 rounded soft-error font-semibold shrink-0">Vượt WIP!</span>` : ''}
+            </div>
+
+            <div class="space-y-2.5 flex-1">
+              ${colTasks.length === 0 ? `<div class="text-xs text-[var(--muted-foreground)] text-center py-8 border border-dashed border-[var(--border)] rounded-lg">Kéo thả thẻ vào đây</div>` : ''}
+              ${colTasks.map(t => renderTaskCard(t, col, canDrag)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTaskCard(t, col, canDrag) {
+      const assignee = getMember(t.assigneeId);
+      const ms = getMilestone(t.milestoneId);
+      const doneSubs = t.subtasks.filter(s => s.done).length;
+      const late = isOverdue(t);
+
+      return `
+        <div draggable="${canDrag}"
+             ondragstart="handleDragStart(event, '${t.id}')"
+             ondragend="handleDragEnd(event)"
+             onclick="openTaskModal('${t.id}')"
+             class="bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-lg p-3 space-y-2.5 cursor-pointer transition-all shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">${t.id}</span>
+            <div class="flex items-center gap-1.5">
+              ${priorityBadge(t.priority)}
+              <span class="text-xs font-mono font-bold px-1.5 py-0.5 rounded soft-muted" title="Độ khó (Story Points)">${t.storyPoints} SP</span>
+            </div>
+          </div>
+
+          <div class="text-sm font-semibold leading-snug">${t.title}</div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            ${ms ? `<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${ms.title.split(':')[0]}</span>` : ''}
+            ${t.subtasks.length ? `<span>☑ ${doneSubs}/${t.subtasks.length}</span>` : ''}
+            ${t.attachments.length ? `<span>📎 ${t.attachments.length}</span>` : ''}
+            ${t.comments.length ? `<span>💬 ${t.comments.length}</span>` : ''}
+          </div>
+
+          ${col.isDone ? `
+            <div class="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
+              ${t.isVerified
+                ? `<span class="text-xs font-semibold text-[var(--success)]">✓ Đã xác nhận (${late ? (t.storyPoints * 0.7).toFixed(1) : t.storyPoints.toFixed(1)}đ)</span>`
+                : `<span class="text-xs font-medium text-[var(--warning)]">⏳ Chờ nhóm trưởng duyệt</span>`
+              }
+              ${!t.isVerified && currentRole === 'LEADER'
+                ? `<button onclick="event.stopPropagation(); verifyTask('${t.id}')" class="text-xs px-2.5 py-1 rounded bg-[var(--success)] text-[var(--primary-foreground)] font-semibold hover:opacity-90">Xác nhận</button>`
+                : ''
+              }
+            </div>
+          ` : ''}
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs ${late ? 'text-[var(--error)] font-semibold' : 'text-[var(--muted-foreground)]'}">
+              📅 ${t.dueDate || 'Không hạn'}${late ? (col.isDone ? ' (Trễ)' : ' (Quá hạn)') : ''}
+            </span>
+            ${assignee ? `
+              <div class="flex items-center gap-1.5" title="${assignee.name}">
+                <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center" style="background: color-mix(in srgb, var(${assignee.chartVar}) 22%, transparent); color: var(${assignee.chartVar});">${assignee.initials}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== DRAG & DROP ====================
+    function handleDragStart(e, id) {
+      if (currentRole === 'MENTOR') { e.preventDefault(); return; }
+      draggedTaskId = id;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function handleDragEnd(e) {
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.drop-active').forEach(el => el.classList.remove('drop-active'));
+    }
+    function handleDragOver(e) {
+      if (currentRole === 'MENTOR') return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drop-active');
+    }
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drop-active');
+    }
+    function handleDrop(e, targetColId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drop-active');
+      if (!draggedTaskId || currentRole === 'MENTOR') return;
+      moveTaskToColumn(draggedTaskId, targetColId);
+      draggedTaskId = null;
+    }
+
+    function moveTaskToColumn(taskId, targetColId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task || task.columnId === targetColId) return;
+      const targetCol = columns.find(c => c.id === targetColId);
+      task.columnId = targetColId;
+      if (targetCol.isDone) {
+        task.completedAt = TODAY;
+      } else {
+        task.completedAt = null;
+        task.isVerified = false;
+      }
+      const actor = currentRole === 'LEADER' ? 'Minh Anh' : 'Hoàng Nam';
+      task.logs.unshift(`${actor} chuyển thẻ sang "${targetCol.title}" (Socket.IO đã đồng bộ)`);
+
+      const countNow = tasks.filter(t => t.columnId === targetColId).length;
+      if (targetCol.wipLimit && countNow > targetCol.wipLimit) {
+        showToast(`⚠️ Cảnh báo: Cột "${targetCol.title}" đã vượt giới hạn WIP (${countNow}/${targetCol.wipLimit})!`);
+      } else {
+        showToast(`Đã chuyển ${task.id} sang "${targetCol.title}"`);
+      }
+      renderAll();
+    }
+
+    function verifyTask(taskId) {
+      if (currentRole !== 'LEADER') return;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task || task.columnId !== 'done') return;
+      task.isVerified = true;
+      const score = isOverdue(task) ? (task.storyPoints * 0.7).toFixed(1) : task.storyPoints.toFixed(1);
+      task.logs.unshift(`Trưởng nhóm Minh Anh đã xác nhận hoàn thành (+${score} điểm đóng góp)`);
+      showToast(`✓ Đã xác nhận ${task.id}! Điểm đóng góp của ${getMember(task.assigneeId).name} đã được cập nhật.`);
+      renderAll();
+      if (activeTaskId === taskId) openTaskModal(taskId);
+    }
+
+    // ==================== TASK MODAL ====================
+    function openTaskModal(taskId) {
+      activeTaskId = taskId;
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const assignee = getMember(t.assigneeId);
+      const col = columns.find(c => c.id === t.columnId);
+      const ms = getMilestone(t.milestoneId);
+      const late = isOverdue(t);
+
+      document.getElementById('taskModalContent').innerHTML = `
+        <div class="p-5 space-y-5">
+          <div class="flex items-start justify-between gap-4 border-b border-[var(--border)] pb-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded soft-muted">${t.id}</span>
+                ${priorityBadge(t.priority)}
+                <span class="text-xs px-2 py-0.5 rounded soft-primary font-semibold">${t.storyPoints} Story Points</span>
+                ${ms ? `<span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${ms.title.split(':')[0]}</span>` : ''}
+              </div>
+              <h3 class="text-base font-bold">${t.title}</h3>
+            </div>
+            <button onclick="closeTaskModal()" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)] mb-1">Trạng thái cột</div>
+              ${currentRole !== 'MENTOR' ? `
+                <select onchange="moveTaskToColumn('${t.id}', this.value); openTaskModal('${t.id}')" class="w-full px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium">
+                  ${columns.map(c => `<option value="${c.id}" ${c.id === t.columnId ? 'selected' : ''}>${c.title}</option>`).join('')}
+                </select>
+              ` : `<div class="font-semibold">${col.title}</div>`}
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)] mb-1">Người phụ trách</div>
+              <div class="font-semibold">${assignee ? assignee.name : 'Chưa giao'}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-[var(--muted-foreground)] mb-1">Hạn chót</div>
+              <div class="font-semibold ${late ? 'text-[var(--error)]' : ''}">${t.dueDate || 'Không có'}${late ? ' (Trễ hạn)' : ''}</div>
+            </div>
+          </div>
+
+          ${col.isDone ? `
+            <div class="p-3.5 rounded-lg flex flex-wrap items-center justify-between gap-3 ${t.isVerified ? 'soft-success' : 'soft-warning'}">
+              <div class="text-xs">
+                ${t.isVerified
+                  ? `<strong>✓ Đã xác nhận hoàn thành:</strong> Cộng <strong>${late ? (t.storyPoints * 0.7).toFixed(1) : t.storyPoints.toFixed(1)} điểm</strong> vào Contribution Score của ${assignee.name}.`
+                  : `<strong>⏳ Chờ Trưởng nhóm xác nhận:</strong> Cần Trưởng nhóm kiểm tra minh chứng và bấm Verify để tính điểm đóng góp.`
+                }
+              </div>
+              ${!t.isVerified && currentRole === 'LEADER' ? `<button onclick="verifyTask('${t.id}')" class="px-3 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-semibold">Xác nhận & Cộng điểm</button>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">Mô tả công việc</div>
+            <p class="text-sm text-[var(--foreground)] leading-relaxed">${t.description || 'Chưa có mô tả.'}</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">Danh sách việc nhỏ (Checklist)</div>
+            <div class="space-y-1.5">
+              ${t.subtasks.length === 0 ? `<div class="text-xs text-[var(--muted-foreground)]">Chưa có việc nhỏ nào.</div>` : t.subtasks.map((s, idx) => `
+                <label class="flex items-center gap-2.5 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs cursor-pointer">
+                  <input type="checkbox" ${s.done ? 'checked' : ''} ${currentRole === 'MENTOR' ? 'disabled' : ''} onchange="toggleSubtask('${t.id}', ${idx})" class="accent-[var(--primary)]" />
+                  <span class="${s.done ? 'line-through text-[var(--muted-foreground)]' : ''}">${s.text}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">Minh chứng đính kèm</div>
+            <div class="flex flex-wrap gap-2">
+              ${t.attachments.length === 0
+                ? `<span class="text-xs text-[var(--muted-foreground)]">Chưa có tệp minh chứng.</span>`
+                : t.attachments.map(a => `<span class="text-xs px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)]">📎 ${a.name}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2.5 border-t border-[var(--border)] pt-4">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">Bình luận trao đổi (${t.comments.length})</div>
+            <div class="space-y-2">
+              ${t.comments.map(c => {
+                const u = getMember(c.userId);
+                return `
+                  <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs space-y-1">
+                    <div class="flex justify-between">
+                      <span class="font-bold">${u.name} ${u.role === 'MENTOR' ? '<span class="soft-warning px-1.5 py-0.5 rounded ml-1">GVHD</span>' : ''}</span>
+                      <span class="text-[var(--muted-foreground)]">${c.time}</span>
+                    </div>
+                    <div>${c.text}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <form onsubmit="addComment(event, '${t.id}')" class="flex gap-2">
+              <input id="commentInput" required type="text" placeholder="Viết bình luận trao đổi..." class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+              <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Gửi</button>
+            </form>
+          </div>
+
+          <div class="space-y-1.5 border-t border-[var(--border)] pt-3">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">Lịch sử hoạt động (Activity Log)</div>
+            <ul class="text-xs text-[var(--muted-foreground)] space-y-1">
+              ${t.logs.slice(0, 5).map(l => `<li>• ${l}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      activeTaskId = null;
+      document.getElementById('taskModal').classList.add('hidden');
+    }
+
+    function toggleSubtask(taskId, idx) {
+      const t = tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.subtasks[idx].done = !t.subtasks[idx].done;
+      renderAll();
+      openTaskModal(taskId);
+    }
+
+    function addComment(e, taskId) {
+      e.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const t = tasks.find(x => x.id === taskId);
+      const userId = currentRole === 'LEADER' ? 'u1' : currentRole === 'MEMBER' ? 'u2' : 'u5';
+      t.comments.push({ userId, text, time: 'Vừa xong' });
+      t.logs.unshift(`${getMember(userId).name} đã bình luận trên thẻ`);
+      showToast('Đã gửi bình luận mới');
+      renderAll();
+      openTaskModal(taskId);
+    }
+
+    // ==================== CREATE TASK ====================
+    function openCreateTaskModal() {
+      document.getElementById('createTaskModal').classList.remove('hidden');
+    }
+    function closeCreateTaskModal() {
+      document.getElementById('createTaskModal').classList.add('hidden');
+    }
+    function submitNewTask(e) {
+      e.preventDefault();
+      const nextNum = String(tasks.length + 1).padStart(2, '0');
+      const newTask = {
+        id: `EK-${nextNum}`,
+        columnId: 'todo',
+        milestoneId: document.getElementById('newMilestone').value,
+        assigneeId: document.getElementById('newAssignee').value,
+        title: document.getElementById('newTitle').value.trim(),
+        description: document.getElementById('newDesc').value.trim(),
+        priority: document.getElementById('newPriority').value,
+        storyPoints: parseInt(document.getElementById('newPoints').value, 10),
+        dueDate: document.getElementById('newDueDate').value,
+        completedAt: null,
+        isVerified: false,
+        subtasks: [],
+        attachments: [],
+        comments: [],
+        logs: ['Tạo công việc mới trên bảng Kanban']
+      };
+      tasks.unshift(newTask);
+      e.target.reset();
+      closeCreateTaskModal();
+      showToast(`Đã tạo công việc ${newTask.id} thành công!`);
+      renderAll();
+    }
+
+    // ==================== TAB 2: ANALYTICS & CONTRIBUTION SCORE ====================
+    function renderAnalytics() {
+      const students = members.filter(m => m.role !== 'MENTOR');
+      const totalTasks = tasks.length;
+      const doneTasks = tasks.filter(t => t.columnId === 'done').length;
+      const pendingVerify = tasks.filter(t => t.columnId === 'done' && !t.isVerified).length;
+      const pctDone = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+      document.getElementById('analyticsKpis').innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Tiến độ hoàn thành</div>
+          <div class="text-2xl font-bold mt-1">${pctDone}%</div>
+          <div class="text-xs text-[var(--success)] mt-1">${doneTasks}/${totalTasks} công việc ở cột Done</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Lead Time trung bình</div>
+          <div class="text-2xl font-bold mt-1">4.1 ngày</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Từ lúc tạo đến hoàn thành</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Cycle Time trung bình</div>
+          <div class="text-2xl font-bold mt-1">1.8 ngày</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Từ lúc bắt đầu làm đến Done</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Chờ Trưởng nhóm xác nhận</div>
+          <div class="text-2xl font-bold mt-1 ${pendingVerify > 0 ? 'text-[var(--warning)]' : 'text-[var(--success)]'}">${pendingVerify} thẻ</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">${pendingVerify > 0 ? 'Cần Verify để cộng điểm' : 'Tất cả thẻ Done đã xác nhận'}</div>
+        </div>
+      `;
+
+      const stats = students.map(s => {
+        const verified = tasks.filter(t => t.assigneeId === s.id && t.columnId === 'done' && t.isVerified);
+        let score = 0, onTime = 0, late = 0;
+        verified.forEach(t => {
+          if (isOverdue(t)) {
+            score += t.storyPoints * 0.7;
+            late++;
+          } else {
+            score += t.storyPoints * 1.0;
+            onTime++;
+          }
+        });
+        const activeCount = tasks.filter(t => t.assigneeId === s.id && t.columnId !== 'done').length;
+        const doneCount = tasks.filter(t => t.assigneeId === s.id && t.columnId === 'done').length;
+        return { member: s, score, onTime, late, verifiedCount: verified.length, activeCount, doneCount };
+      }).sort((a, b) => b.score - a.score);
+
+      const totalScore = stats.reduce((acc, x) => acc + x.score, 0);
+
+      document.getElementById('contributionList').innerHTML = stats.map(st => {
+        const share = totalScore > 0 ? Math.round((st.score / totalScore) * 100) : 0;
+        return `
+          <div class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center" style="background: color-mix(in srgb, var(${st.member.chartVar}) 22%, transparent); color: var(${st.member.chartVar});">${st.member.initials}</span>
+                <div>
+                  <div class="text-sm font-bold">${st.member.name} <span class="text-xs font-normal text-[var(--muted-foreground)]">(${st.member.code})</span></div>
+                  <div class="text-xs text-[var(--muted-foreground)]">
+                    Đã xác nhận: <strong>${st.verifiedCount}</strong> thẻ • Đúng hạn: <span class="text-[var(--success)] font-semibold">${st.onTime}</span> • Trễ hạn: <span class="text-[var(--error)] font-semibold">${st.late}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-base font-bold font-mono">${st.score.toFixed(1)} điểm</div>
+                <div class="text-xs font-semibold" style="color: var(${st.member.chartVar});">${share}% tỷ trọng</div>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--border)]">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${share}%; background: var(${st.member.chartVar});"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const maxTasks = Math.max(1, ...stats.map(s => s.activeCount + s.doneCount));
+      document.getElementById('workloadChart').innerHTML = stats.map(st => {
+        const pctActive = Math.round((st.activeCount / maxTasks) * 100);
+        const pctDoneBar = Math.round((st.doneCount / maxTasks) * 100);
+        return `
+          <div class="space-y-1 text-xs">
+            <div class="flex justify-between">
+              <span class="font-medium">${st.member.name}</span>
+              <span class="text-[var(--muted-foreground)]">${st.doneCount} xong / ${st.activeCount} đang gánh</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--content)] overflow-hidden flex border border-[var(--border)]">
+              <div style="width: ${pctDoneBar}%; background: var(--success);" title="Đã xong"></div>
+              <div style="width: ${pctActive}%; background: var(--primary);" title="Đang thực hiện"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 3: MILESTONES ====================
+    function renderMilestones() {
+      document.getElementById('milestonesList').innerHTML = milestones.map(ms => {
+        const msTasks = tasks.filter(t => t.milestoneId === ms.id);
+        const done = msTasks.filter(t => t.columnId === 'done').length;
+        const pct = msTasks.length ? Math.round((done / msTasks.length) * 100) : 0;
+
+        return `
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h3 class="text-sm font-bold">${ms.title}</h3>
+                  ${milestoneBadge(ms.status)}
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)]">Hạn mốc: <strong>${ms.dueDate}</strong> • Tiến độ thẻ: <strong>${done}/${msTasks.length} thẻ hoàn thành (${pct}%)</strong></div>
+              </div>
+              ${currentRole === 'LEADER' && (ms.status === 'IN_PROGRESS' || ms.status === 'REVISION_NEEDED') ? `
+                <button onclick="submitMilestone('${ms.id}')" class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Nộp Giảng viên duyệt</button>
+              ` : ''}
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+              <div class="h-full bg-[var(--primary)] transition-all" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${msTasks.map(t => `
+                <button onclick="openTaskModal('${t.id}')" class="text-xs px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${t.columnId === 'done' ? 'bg-[var(--success)]' : 'bg-[var(--warning)]'}"></span>
+                  <span class="font-mono font-semibold">${t.id}</span>
+                  <span>${t.title}</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${ms.mentorFeedback ? `
+              <div class="p-3 rounded-lg bg-[var(--content)] border-l-4 border-[var(--primary)] text-xs space-y-1">
+                <div class="font-bold">Nhận xét của Giảng viên (TS. Nguyễn Văn Hùng):</div>
+                <div class="text-[var(--foreground)]">${ms.mentorFeedback}</div>
+              </div>
+            ` : ''}
+
+            ${currentRole === 'MENTOR' ? `
+              <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+                <label class="block text-xs font-semibold">Phản hồi & Đánh giá của Giảng viên:</label>
+                <textarea id="fb-${ms.id}" rows="2" placeholder="Nhập nhận xét cho nhóm về mốc tiến độ này..." class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">${ms.mentorFeedback || ''}</textarea>
+                <div class="flex gap-2">
+                  <button onclick="reviewMilestone('${ms.id}', 'APPROVED')" class="px-3.5 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-semibold">✓ Phê duyệt Đạt</button>
+                  <button onclick="reviewMilestone('${ms.id}', 'REVISION_NEEDED')" class="px-3.5 py-1.5 rounded-lg bg-[var(--error)] text-[var(--primary-foreground)] text-xs font-semibold">Yêu cầu chỉnh sửa</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitMilestone(id) {
+      const ms = getMilestone(id);
+      ms.status = 'SUBMITTED';
+      showToast(`Đã nộp "${ms.title}" chờ Giảng viên duyệt!`);
+      renderMilestones();
+    }
+
+    function reviewMilestone(id, status) {
+      const ms = getMilestone(id);
+      const fb = document.getElementById(`fb-${id}`).value.trim();
+      ms.status = status;
+      ms.mentorFeedback = fb || (status === 'APPROVED' ? 'Đạt yêu cầu, nhóm tiếp tục triển khai mốc tiếp theo.' : 'Cần bổ sung thêm minh chứng và sửa lỗi còn tồn đọng.');
+      showToast(status === 'APPROVED' ? `Giảng viên đã duyệt Đạt "${ms.title}"!` : `Đã gửi yêu cầu chỉnh sửa cho nhóm.`);
+      renderMilestones();
+    }
+
+    // ==================== TAB 4: WEEKLY REPORTS ====================
+    function renderReports() {
+      document.getElementById('reportsList').innerHTML = reports.map(r => `
+        <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div>
+              <h3 class="text-sm font-bold">Báo cáo tiến độ Tuần ${r.weekNumber}</h3>
+              <div class="text-xs text-[var(--muted-foreground)]">Ngày tạo: ${r.createdAt}</div>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full font-semibold ${r.status === 'REVIEWED' ? 'soft-success' : 'soft-warning'}">
+              ${r.status === 'REVIEWED' ? 'GV đã nhận xét ✓' : 'Chờ GV nhận xét'}
+            </span>
+          </div>
+
+          <p class="text-xs leading-relaxed">${r.summary}</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[var(--success)]">✓ Công việc đã hoàn thành (${r.doneItems.length})</div>
+              <ul class="space-y-1 text-[var(--muted-foreground)]">${r.doneItems.map(i => `<li>• ${i}</li>`).join('')}</ul>
+            </div>
+            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[var(--primary)]">⟳ Đang thực hiện (${r.inProgressItems.length})</div>
+              <ul class="space-y-1 text-[var(--muted-foreground)]">${r.inProgressItems.map(i => `<li>• ${i}</li>`).join('')}</ul>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg soft-warning text-xs">
+            <strong>Rủi ro / Vướng mắc:</strong> ${r.risks}
+          </div>
+
+          ${r.mentorFeedback ? `
+            <div class="p-3 rounded-lg bg-[var(--content)] border-l-4 border-[var(--success)] text-xs space-y-1">
+              <div class="font-bold">Phản hồi của Giảng viên:</div>
+              <div>${r.mentorFeedback}</div>
+            </div>
+          ` : ''}
+
+          ${currentRole === 'MENTOR' && r.status !== 'REVIEWED' ? `
+            <div class="pt-2 border-t border-[var(--border)] flex gap-2">
+              <input id="rfb-${r.id}" type="text" placeholder="Nhập nhận xét cho Báo cáo Tuần ${r.weekNumber}..." class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+              <button onclick="reviewReport('${r.id}')" class="px-3.5 py-1.5 rounded-lg bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-semibold">Gửi nhận xét</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function generateWeeklyReport() {
+      const nextWeek = Math.max(...reports.map(r => r.weekNumber)) + 1;
+      const doneItems = tasks.filter(t => t.columnId === 'done').map(t => `${t.id}: ${t.title} (${getMember(t.assigneeId).name}${t.isVerified ? ' - Đã Verify' : ' - Chờ Verify'})`);
+      const inProgressItems = tasks.filter(t => t.columnId === 'in_progress' || t.columnId === 'review').map(t => `${t.id}: ${t.title} (${getMember(t.assigneeId).name})`);
+      const overdueCount = tasks.filter(t => t.columnId !== 'done' && isOverdue(t)).length;
+
+      reports.unshift({
+        id: 'r' + nextWeek,
+        weekNumber: nextWeek,
+        status: 'SUBMITTED',
+        createdAt: TODAY,
+        summary: `Bản báo cáo tự động tổng hợp từ bảng Kanban: Nhóm hiện đã hoàn thành ${doneItems.length}/${tasks.length} công việc và đang triển khai ${inProgressItems.length} công việc trọng tâm.`,
+        doneItems,
+        inProgressItems,
+        risks: overdueCount > 0 ? `Hiện có ${overdueCount} công việc đang quá hạn cần ưu tiên xử lý sớm.` : 'Không có công việc quá hạn, tiến độ ổn định.',
+        mentorFeedback: ''
+      });
+      showToast(`Đã tự động tổng hợp Báo cáo Tuần ${nextWeek} từ bảng Kanban!`);
+      renderReports();
+    }
+
+    function reviewReport(id) {
+      const r = reports.find(x => x.id === id);
+      const val = document.getElementById(`rfb-${id}`).value.trim();
+      r.mentorFeedback = val || 'Thầy đã xem báo cáo tuần này. Nhóm tiếp tục giữ tiến độ tốt!';
+      r.status = 'REVIEWED';
+      showToast(`Giảng viên đã gửi nhận xét cho Tuần ${r.weekNumber}`);
+      renderReports();
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderAnalytics();
+      renderMilestones();
+      renderReports();
+    }
+
+    // INIT
+    renderStaticLists();
+    setRole('LEADER');
+    switchTab('board');
+  </script>
+</body>
+</html>
