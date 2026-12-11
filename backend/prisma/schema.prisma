@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== ENUMS ====================
+
+enum MemberRole {
+  LEADER // Truong nhom
+  MEMBER // Thanh vien
+  MENTOR // Giang vien huong dan
+}
+
+enum MilestoneStatus {
+  IN_PROGRESS     // Dang thuc hien
+  SUBMITTED       // Nhom da nop cho GV duyet
+  APPROVED        // GV da duyet dat
+  REVISION_NEEDED // GV yeu cau chinh sua
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ReportStatus {
+  DRAFT     // Ban nhap
+  SUBMITTED // Da nop cho GV
+  REVIEWED  // GV da nhan xet
+}
+
+// ==================== 11 MODELS ====================
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  studentCode  String?  // Ma sinh vien hoac ma giang vien
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdProjects Project[]       @relation("ProjectCreator")
+  memberships     ProjectMember[]
+  assignedTasks   Task[]          @relation("TaskAssignee")
+  verifiedTasks   Task[]          @relation("TaskVerifier")
+  comments        Comment[]
+  activityLogs    ActivityLog[]
+  weeklyReports   WeeklyReport[]
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  inviteCode  String    @unique // Ma moi nhanh vao nhom do an
+  startDate   DateTime?
+  endDate     DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy     User            @relation("ProjectCreator", fields: [createdById], references: [id])
+  members       ProjectMember[]
+  milestones    Milestone[]
+  columns       Column[]
+  activityLogs  ActivityLog[]
+  weeklyReports WeeklyReport[]
+}
+
+model ProjectMember {
+  id        String     @id @default(cuid())
+  projectId String
+  userId    String
+  role      MemberRole @default(MEMBER)
+  joinedAt  DateTime   @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId]) // 1 nguoi chi co 1 vai tro trong 1 du an
+}
+
+model Milestone {
+  id             String          @id @default(cuid())
+  projectId      String
+  title          String
+  description    String?
+  dueDate        DateTime
+  status         MilestoneStatus @default(IN_PROGRESS)
+  mentorFeedback String?         // Nhan xet cua giang vien
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+}
+
+model Column {
+  id            String   @id @default(cuid())
+  projectId     String
+  title         String
+  position      String   // Fractional Indexing cho keo tha cot O(1)
+  wipLimit      Int?     // Gioi han so task toi da (null = khong gioi han)
+  isStartColumn Boolean  @default(false) // Cot bat dau (VD: In Progress) de ghi startedAt
+  isDoneColumn  Boolean  @default(false) // Cot hoan thanh (VD: Done) de ghi completedAt
+  createdAt     DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@index([projectId, position])
+}
+
+model Task {
+  id           String       @id @default(cuid())
+  columnId     String
+  milestoneId  String?
+  assigneeId   String?
+  verifiedById String?      // Truong nhom xac nhan hoan thanh de tinh Contribution Score
+  title        String
+  description  String?
+  position     String       // Fractional Indexing cho keo tha the O(1)
+  priority     TaskPriority @default(MEDIUM)
+  storyPoints  Int          @default(1) // Do kho (1, 2, 3, 5, 8)
+  dueDate      DateTime?
+  startedAt    DateTime?    // Tu dong ghi khi lan dau vao cot isStartColumn
+  completedAt  DateTime?    // Tu dong ghi khi vao cot isDoneColumn
+  isVerified   Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  column       Column        @relation(fields: [columnId], references: [id], onDelete: Cascade)
+  milestone    Milestone?    @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  assignee     User?         @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  verifiedBy   User?         @relation("TaskVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+  subtasks     Subtask[]
+  attachments  Attachment[]
+  comments     Comment[]
+  activityLogs ActivityLog[]
+
+  @@index([columnId, position])
+  @@index([assigneeId])
+}
+
+model Subtask {
+  id          String   @id @default(cuid())
+  taskId      String
+  title       String
+  isCompleted Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  taskId    String
+  fileName  String
+  fileUrl   String   // Link Cloudinary hoac link GitHub/Drive minh chung
+  fileType  String   // image, pdf, link...
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  content   String
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  projectId String
+  taskId    String?
+  userId    String
+  action    String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task    Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+model WeeklyReport {
+  id             String       @id @default(cuid())
+  projectId      String
+  createdById    String
+  weekNumber     Int
+  content        String       // Noi dung bao cao (Markdown)
+  status         ReportStatus @default(DRAFT)
+  mentorFeedback String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  @@unique([projectId, weekNumber])
+}
