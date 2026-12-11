@@ -2,7 +2,7 @@
 
 > **Tiếng Việt:** *Xây dựng nền tảng web Kanban cộng tác hỗ trợ quản lý nhóm đồ án và đánh giá mức độ đóng góp thành viên*  
 > **Tiếng Anh:** *Collaborative Kanban Web Platform for Student Project Management and Member Contribution Evaluation*  
-> **Sinh viên thực hiện:** Lê Bảo Khánh
+> Lê Bảo Khánh
 
 ---
 
