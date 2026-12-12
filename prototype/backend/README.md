@@ -1,71 +1,70 @@
 # EduKanban — Backend Prototype (Node.js + Express + TypeScript + Socket.IO)
 
-Bản **Backend Prototype** này cài đặt sẵn toàn bộ các luồng nghiệp vụ cốt lõi của đồ án để bạn chạy thử, đọc hiểu cấu trúc phân lớp và test API ngay trên máy mà **chưa cần cài PostgreSQL** (tạm lưu dữ liệu mẫu trong RAM, kèm sẵn file `prisma/schema.prisma` để nâng cấp lên PostgreSQL khi làm bản chính thức).
+This standalone **Backend Prototype** demonstrates EduKanban's core workflows using in-memory sample data (`src/data/mockDb.ts`) so you can run and test APIs immediately **without setting up PostgreSQL**. It also includes the reference 11-table schema in `prisma/schema.prisma`.
 
-## 1. Cấu trúc thư mục
+## 1. Directory Structure
 
 ```text
-edukanban-backend-prototype/
-├── prisma/schema.prisma           # Thiết kế 11 bảng PostgreSQL chuẩn cho bản chính thức
+prototype/backend/
+├── prisma/schema.prisma            # Reference 11-table PostgreSQL schema
 └── src/
-    ├── server.ts                  # Khởi chạy Express + Socket.IO (chia room theo projectId)
-    ├── types/models.ts            # Các Interface TypeScript (User, Column, Task, Milestone...)
-    ├── data/mockDb.ts             # Dữ liệu mẫu đồng bộ với bản Frontend Prototype
+    ├── server.ts                   # Express + Socket.IO server (room per projectId)
+    ├── types/models.ts             # TypeScript interfaces (User, Column, Task, Milestone...)
+    ├── data/mockDb.ts              # Sample data synced with the Frontend Prototype
     ├── middlewares/
-    │   └── auth.middleware.ts     # Xác thực JWT + RoleGuard chặn sai quyền (403 Forbidden)
+    │   └── auth.middleware.ts      # JWT verification + RBAC guard (403 Forbidden)
     ├── services/
-    │   ├── ordering.service.ts    # Thuật toán Fractional Indexing O(1) cho kéo thả thẻ
-    │   └── contribution.service.ts# Công thức tính Điểm Đóng Góp + Lead Time + Cycle Time
-    └── routes/                    # Các API REST theo từng chức năng
+    │   ├── ordering.service.ts     # O(1) Fractional Indexing for drag-and-drop
+    │   └── contribution.service.ts # Contribution Score, Lead Time & Cycle Time calculator
+    └── routes/                     # Modular REST API routes
 ```
 
-## 2. Cách chạy trên máy (30 giây)
-
-Mở Terminal tại thư mục `edukanban-backend-prototype` và chạy:
+## 2. Quick Start
 
 ```powershell
+cd prototype/backend
 npm install
 npm run dev
 ```
 
-Mở trình duyệt vào `http://localhost:4000` sẽ thấy danh sách toàn bộ API và tài khoản demo.
+Open `http://localhost:4000` in your browser to view the available endpoints and demo accounts.
 
-## 3. Tài khoản demo
+## 3. Demo Accounts
 
-| Vai trò | Email | Mật khẩu |
+| Role | Email | Password |
 | :--- | :--- | :--- |
-| Trưởng nhóm (`LEADER`) | `leader@edukanban.vn` | `123456` |
-| Thành viên (`MEMBER`) | `nam@edukanban.vn` | `123456` |
-| Giảng viên (`MENTOR`) | `mentor@edukanban.vn` | `123456` |
+| Team Lead (`LEADER`) | `leader@edukanban.vn` | `123456` |
+| Student (`MEMBER`) | `nam@edukanban.vn` | `123456` |
+| Supervisor (`MENTOR`) | `mentor@edukanban.vn` | `123456` |
 
-## 4. Test nhanh các điểm nhấn kỹ thuật (PowerShell)
+## 4. Quick API Tests (PowerShell)
 
-> Mẹo: Bạn có thể đăng nhập qua `POST /api/auth/login` lấy `accessToken` gửi vào header `Authorization: Bearer <token>`, **hoặc** dùng header test nhanh `x-demo-role: LEADER | MEMBER | MENTOR` của bản Prototype.
+> Tip: Authenticate via `POST /api/auth/login` with `Authorization: Bearer <token>`, **or** pass the prototype test header `x-demo-role: LEADER | MEMBER | MENTOR`.
 
-### ① Xem bảng Kanban (đã sắp xếp theo Fractional Indexing)
+### 1. Fetch Kanban Board (ordered by Fractional Indexing)
 ```powershell
 Invoke-RestMethod -Uri "http://localhost:4000/api/projects/demo/board" -Headers @{"x-demo-role"="LEADER"}
 ```
 
-### ② Test bảo mật RBAC — Thành viên cố tình tự Verify điểm (bị chặn 403!)
+### 2. Test RBAC Protection — `MEMBER` attempting to self-verify (blocked with `403`)
 ```powershell
 Invoke-RestMethod -Method Patch -Uri "http://localhost:4000/api/tasks/EK-04/verify" -Headers @{"x-demo-role"="MEMBER"}
 ```
 
-### ③ Trưởng nhóm bấm Verify thẻ `EK-04` rồi xem Điểm Đóng Góp tăng lên
+### 3. `LEADER` verifies task `EK-04` and views updated Contribution Score
 ```powershell
 Invoke-RestMethod -Method Patch -Uri "http://localhost:4000/api/tasks/EK-04/verify" -Headers @{"x-demo-role"="LEADER"}
 Invoke-RestMethod -Uri "http://localhost:4000/api/analytics/contribution" -Headers @{"x-demo-role"="MENTOR"}
 ```
 
-### ④ Test kéo thẻ bằng Fractional Indexing + Cảnh báo vượt WIP Limit
+### 4. Test Fractional Indexing Move & WIP Limit Alert
 ```powershell
 $body = @{ targetColumnId = "in_progress"; prevPosition = "a0"; nextPosition = "a1" } | ConvertTo-Json
 Invoke-RestMethod -Method Patch -Uri "http://localhost:4000/api/tasks/EK-08/move" -Headers @{"x-demo-role"="LEADER"} -ContentType "application/json" -Body $body
 ```
 
-### ⑤ Giảng viên phê duyệt Mốc tiến độ `m2`
+### 5. `MENTOR` approves Milestone `m2`
 ```powershell
-$body = @{ status = "APPROVED"; mentorFeedback = "Nhóm triển khai tốt phần API và phân quyền!" } | ConvertTo-Json
+$body = @{ status = "APPROVED"; mentorFeedback = "Great API structure and role permissions!" } | ConvertTo-Json
 Invoke-RestMethod -Method Patch -Uri "http://localhost:4000/api/milestones/m2/review" -Headers @{"x-demo-role"="MENTOR"} -ContentType "application/json" -Body $body
 ```
