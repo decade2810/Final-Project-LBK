@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1140" viewBox="0 0 1040 1140">
+  
+  <defs>
+    <!-- UML Generalization hollow triangle -->
+    <marker id="gen-arrow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 1 L 13 7 L 1 13 Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.8"/>
+    </marker>
+    <!-- UML include/extend open V arrow -->
+    <marker id="open-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M 1 1 L 11 6 L 1 11" fill="none" stroke="#000000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="1040" height="1140" fill="#FFFFFF"/>
+
+  <!-- Diagram Title -->
+  <text x="520.0" y="42" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#000000">EduKanban — General Use Case Diagram</text>
+
+  <!-- System Boundary -->
+  <rect x="285" y="115" width="470" height="955" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <text x="520.0" y="143" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#000000">EduKanban System</text>
+
+  <!-- Lines -->
+  <line x1="115" y1="503" x2="115" y2="332" stroke="#000000" stroke-width="1.8" marker-end="url(#gen-arrow)"/>
+<line x1="115" y1="733" x2="115" y2="607" stroke="#000000" stroke-width="1.8" marker-end="url(#gen-arrow)"/>
+<path d="M 925 933 L 925 82 L 115 82 L 115 228" fill="none" stroke="#000000" stroke-width="1.8" marker-end="url(#gen-arrow)"/>
+<line x1="139" y1="270" x2="335.0" y2="175" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="270" x2="335.0" y2="233" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="270" x2="335.0" y2="291" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="270" x2="335.0" y2="349" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="270" x2="335.0" y2="407" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="545" x2="335.0" y2="485" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="545" x2="335.0" y2="543" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="545" x2="335.0" y2="601" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="775" x2="335.0" y2="679" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="775" x2="335.0" y2="737" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="775" x2="335.0" y2="795" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="775" x2="335.0" y2="853" stroke="#000000" stroke-width="1.4"/>
+<line x1="139" y1="775" x2="335.0" y2="911" stroke="#000000" stroke-width="1.4"/>
+<line x1="901" y1="975" x2="705.0" y2="975" stroke="#000000" stroke-width="1.4"/>
+<line x1="901" y1="975" x2="705.0" y2="1033" stroke="#000000" stroke-width="1.4"/>
+
+  <!-- Use Case Ovals -->
+  <g>
+  <ellipse cx="520.0" cy="175" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="180" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Register / Login / Manage Profile</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="233" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Join Project via Invite Code</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="291" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="296" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">View Kanban Board &amp; Filter Tasks</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="349" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="354" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Comment on Tasks</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="407" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="412" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">View Contribution Dashboard</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="485" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="490" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Create / Edit / Delete Tasks</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="543" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="548" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Drag-and-Drop Tasks &amp; Subtasks</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="601" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="606" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Attach Work Evidence</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="679" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="684" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Create Project &amp; Manage Members</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="737" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="742" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Manage Columns &amp; WIP Limits</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="795" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="800" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Verify Completed Tasks</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="853" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="858" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Create &amp; Submit Milestones</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="911" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="916" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Generate &amp; Submit Weekly Reports</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="975" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="980" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Approve / Reject Milestones</text>
+</g>
+<g>
+  <ellipse cx="520.0" cy="1033" rx="185" ry="22" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+  <text x="520.0" y="1038" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="500" fill="#000000">Review Weekly Progress Reports</text>
+</g>
+
+  <!-- Actors -->
+  <g>
+  <circle cx="115" cy="246" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="257" x2="115" y2="286" stroke="#000000" stroke-width="2"/>
+  <line x1="98" y1="267" x2="132" y2="267" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="286" x2="101" y2="306" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="286" x2="129" y2="306" stroke="#000000" stroke-width="2"/>
+  <text x="115" y="324" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#000000">User</text>
+</g>
+  <g>
+  <circle cx="115" cy="521" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="532" x2="115" y2="561" stroke="#000000" stroke-width="2"/>
+  <line x1="98" y1="542" x2="132" y2="542" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="561" x2="101" y2="581" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="561" x2="129" y2="581" stroke="#000000" stroke-width="2"/>
+  <text x="115" y="599" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#000000">Member</text>
+</g>
+  <g>
+  <circle cx="115" cy="751" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="762" x2="115" y2="791" stroke="#000000" stroke-width="2"/>
+  <line x1="98" y1="772" x2="132" y2="772" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="791" x2="101" y2="811" stroke="#000000" stroke-width="2"/>
+  <line x1="115" y1="791" x2="129" y2="811" stroke="#000000" stroke-width="2"/>
+  <text x="115" y="829" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#000000">Leader</text>
+</g>
+  <g>
+  <circle cx="925" cy="951" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+  <line x1="925" y1="962" x2="925" y2="991" stroke="#000000" stroke-width="2"/>
+  <line x1="908" y1="972" x2="942" y2="972" stroke="#000000" stroke-width="2"/>
+  <line x1="925" y1="991" x2="911" y2="1011" stroke="#000000" stroke-width="2"/>
+  <line x1="925" y1="991" x2="939" y2="1011" stroke="#000000" stroke-width="2"/>
+  <text x="925" y="1029" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#000000">Mentor</text>
+</g>
+
+  <!-- Minimal Clean Legend -->
+  <line x1="255" y1="1108" x2="310" y2="1108" stroke="#000000" stroke-width="1.8" marker-end="url(#gen-arrow)"/>
+  <text x="320" y="1113" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#000000">Generalization (Role Inheritance)</text>
+
+  <line x1="575" y1="1108" x2="625" y2="1108" stroke="#000000" stroke-width="1.4"/>
+  <text x="635" y="1113" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" fill="#000000">Association</text>
+</svg>
