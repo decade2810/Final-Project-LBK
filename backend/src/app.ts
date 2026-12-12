@@ -5,6 +5,9 @@ import { env } from './config/env';
 import { prisma } from './config/prisma';
 import { errorHandler } from './middlewares/error.middleware';
 import { authRouter } from './modules/auth/auth.routes';
+import { columnsRouter } from './modules/columns/columns.routes';
+import { projectsRouter } from './modules/projects/projects.routes';
+import { tasksRouter } from './modules/tasks/tasks.routes';
 
 export const app = express();
 
@@ -26,10 +29,11 @@ app.get('/', (_req: Request, res: Response) => {
     docs: 'Xem huong dan tai backend/README.md',
     endpoints: {
       health: 'GET /api/health',
-      register: 'POST /api/auth/register',
-      login: 'POST /api/auth/login',
-      me: 'GET /api/auth/me',
-      updateMe: 'PATCH /api/auth/me',
+      auth: '/api/auth (register, login, me)',
+      projects: '/api/projects (CRUD, join, board, members)',
+      columns: '/api/projects/:projectId/columns (CRUD, WIP limit, reorder)',
+      tasks:
+        '/api/projects/:projectId/tasks (CRUD, filter, move, verify, subtasks, comments, attachments)',
     },
   });
 });
@@ -57,6 +61,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 
 // Cac module API chinh
 app.use('/api/auth', authRouter);
+app.use('/api/projects', projectsRouter);
+app.use('/api/projects/:projectId/columns', columnsRouter);
+app.use('/api/projects/:projectId/tasks', tasksRouter);
 
 // Route khong ton tai (404)
 app.use((_req: Request, res: Response) => {

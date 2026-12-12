@@ -1,32 +1,11 @@
 import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 import { app } from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import { initSocket } from './config/socket';
 
 const httpServer = http.createServer(app);
-
-// Thiet lap Socket.IO chia phong theo tung projectId de dong bo Real-time
-export const io = new SocketIOServer(httpServer, {
-  cors: {
-    origin: env.clientUrl,
-    credentials: true,
-  },
-});
-
-io.on('connection', (socket) => {
-  socket.on('join:project', (projectId: string) => {
-    if (typeof projectId === 'string' && projectId.trim()) {
-      socket.join(`project:${projectId}`);
-    }
-  });
-
-  socket.on('leave:project', (projectId: string) => {
-    if (typeof projectId === 'string' && projectId.trim()) {
-      socket.leave(`project:${projectId}`);
-    }
-  });
-});
+initSocket(httpServer);
 
 httpServer.listen(env.port, () => {
   console.log(`EduKanban API server running at http://localhost:${env.port}`);
